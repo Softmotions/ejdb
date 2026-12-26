@@ -1012,6 +1012,15 @@ static void ejdb_test3_7(void) {
   rc = ejdb_rename_collection(db, "cc2", "cc2");
   IW_TEST_ASSERT_EQUAL_FATAL(rc, EJDB_ERROR_TARGET_COLLECTION_EXISTS);
 
+  rc = ejdb_rename_collection(db, "cc2", "");
+  IW_TEST_ASSERT_EQUAL_FATAL(rc, EJDB_ERROR_INVALID_COLLECTION_NAME);
+
+  char lname[EJDB_COLLECTION_NAME_MAX_LEN + 2];
+  memset(lname, 'a', sizeof(lname) - 1);
+  lname[sizeof(lname) - 1] = '\0';
+  rc = ejdb_rename_collection(db, "cc2", lname);
+  IW_TEST_ASSERT_EQUAL_FATAL(rc, EJDB_ERROR_INVALID_COLLECTION_NAME);
+
   rc = ejdb_close(&db);
   IW_TEST_ASSERT_EQUAL_FATAL(rc, 0);
 
