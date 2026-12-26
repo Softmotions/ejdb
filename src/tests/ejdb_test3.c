@@ -1111,6 +1111,21 @@ static void ejdb_test3_8(void) {
   jql_destroy(&q);
   ejdb_list_destroy(&list);
 
+  snprintf(buf, sizeof(buf), "\"%" PRId64 "\"", id2);
+  rc = jbn_from_json(buf, &n, pool);
+  IW_TEST_ASSERT_EQUAL_FATAL(rc, 0);
+  rc = jql_create(&q, 0, "@users/=:?");
+  IW_TEST_ASSERT_EQUAL_FATAL(rc, 0);
+  rc = jql_set_json(q, 0, 0, n);
+  IW_TEST_ASSERT_EQUAL_FATAL(rc, 0);
+  rc = ejdb_list4(db, q, 0, log, &list);
+  IW_TEST_ASSERT_EQUAL_FATAL(rc, 0);
+  IW_TEST_ASSERT_PTR_NOT_NULL_FATAL(list->first);
+  IW_TEST_ASSERT_EQUAL(list->first->id, id2);
+  IW_TEST_ASSERT_PTR_NULL(list->first->next);
+  jql_destroy(&q);
+  ejdb_list_destroy(&list);
+
   rc = ejdb_close(&db);
   IW_TEST_ASSERT_EQUAL_FATAL(rc, 0);
   iwxstr_destroy(log);
