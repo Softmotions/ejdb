@@ -381,6 +381,20 @@ static void jql_test_1_6(void) {
   jql_destroy(&q);
 }
 
+// JSON escapes in query strings: `\r` is a carriage return, not a line feed.
+// Documents spell the carriage return as `\u000d`.
+static void jql_test_1_7(void) {
+  _jql_test1_2("{'foo':'a\\u000d\\nb'}", "/[foo = \"a\\r\\nb\"]", true);
+  _jql_test1_2("{'foo':'a\\n\\nb'}", "/[foo = \"a\\r\\nb\"]", false);
+  _jql_test1_2("{'foo':'a\\u000d\\nb'}", "/[foo = \"a\\n\\nb\"]", false);
+  _jql_test1_2("{'foo':'a\\tb\\n'}", "/[foo = \"a\\tb\\n\"]", true);
+  _jql_test1_2("{'foo':'a\\u000d'}", "/[foo in [\"a\\r\"]]", true);
+
+  _jql_test1_3(true, "{'foo':1}",
+               "/foo | apply {'bar':'a\\r\\nb'}",
+               "{'foo':1,'bar':'a\\u000d\\nb'}");
+}
+
 int main(int argc, char *argv[]) {
   static const struct iw_test_case cases[] = {
     IW_TEST_CASE(jql_test1_1),
@@ -389,6 +403,7 @@ int main(int argc, char *argv[]) {
     IW_TEST_CASE(jql_test_1_4),
     IW_TEST_CASE(jql_test_1_5),
     IW_TEST_CASE(jql_test_1_6),
+    IW_TEST_CASE(jql_test_1_7),
   };
   return iw_test_run(argc, argv, IW_TEST_SUITE("jql_test1", cases, init_suite, clean_suite));
 }
