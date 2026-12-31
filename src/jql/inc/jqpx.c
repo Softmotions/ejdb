@@ -283,9 +283,14 @@ static int _jqp_unescape_json_string(const char *p, char *d, int dlen, iwrc *rcp
           ++p, ++di;
           break;
         case 'n':
-        case 'r':
           if (di < dlen) {
             d[di] = '\n';
+          }
+          ++p, ++di;
+          break;
+        case 'r':
+          if (di < dlen) {
+            d[di] = '\r';
           }
           ++p, ++di;
           break;
