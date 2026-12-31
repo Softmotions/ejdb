@@ -1229,7 +1229,7 @@ bool jql_jqval_as_int(struct jqval *jqval, int64_t *out) {
           *out = n->vi64;
           return true;
         case JBV_STR:
-          *out = iwatoi(jqval->vstr);
+          *out = iwatoi(n->vptr);
           return true;
         case JBV_F64:
           *out = n->vf64;
