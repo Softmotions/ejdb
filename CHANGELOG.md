@@ -1,3 +1,17 @@
+# [v2.103] - 2026-12-31
+
+- Updated to iwnet v1.8.2.
+- JQL: A JSON string placeholder used as a primary key query value (e.g. `@users/=:?`
+  set through `jql_set_json`) matched nothing; the placeholder string is now read from
+  the JSON node value.
+- JQL: The `in` operator now rejects a right-hand side that is not an array, so an
+  object placeholder is no longer traversed as a list.
+- `ejdb_rename_collection`: Validate the target collection name; empty names and names
+  longer than `EJDB_COLLECTION_NAME_MAX_LEN` now return
+  `EJDB_ERROR_INVALID_COLLECTION_NAME` as collection creation does.
+- JQL: Query string `\r` escapes now decode to a carriage return instead of a line feed,
+  matching JSON escapes in filters, `in` arrays, and `apply` patches.
+
 # [v2.102] - 2026-11-21
 
 - Updated to iwnet v1.8.0. iwnet creates TLS settings (certificate chain, private key,
