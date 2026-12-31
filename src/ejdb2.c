@@ -1776,6 +1776,9 @@ iwrc ejdb_rename_collection(struct ejdb *db, const char *coll, const char *new_c
   if (!coll || !new_coll) {
     return IW_ERROR_INVALID_ARGS;
   }
+  if (*new_coll == '\0' || strlen(new_coll) > EJDB_COLLECTION_NAME_MAX_LEN) {
+    return EJDB_ERROR_INVALID_COLLECTION_NAME;
+  }
 
   int rci;
   iwrc rc = 0;
