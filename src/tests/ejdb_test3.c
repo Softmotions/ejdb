@@ -826,6 +826,18 @@ static void ejdb_test3_4(void) {
 
   jql_destroy(&q);
 
+  rc = jql_create(&q, "a3", "/[n in :v]");
+  IW_TEST_ASSERT_EQUAL_FATAL(rc, 0);
+  rc = jbn_from_json("{\"x\":1}", &qtags, pool);
+  IW_TEST_ASSERT_EQUAL_FATAL(rc, 0);
+  rc = jql_set_json(q, "v", 0, qtags);
+  IW_TEST_ASSERT_EQUAL_FATAL(rc, 0);
+  rc = ejdb_list4(db, q, 0, 0, &list);
+  IW_TEST_ASSERT_EQUAL_FATAL(rc, 0);
+  IW_TEST_ASSERT_PTR_NULL(list->first);
+  ejdb_list_destroy(&list);
+  jql_destroy(&q);
+
   rc = ejdb_close(&db);
   IW_TEST_ASSERT_EQUAL_FATAL(rc, 0);
   iwxstr_destroy(log);

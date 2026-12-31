@@ -903,7 +903,7 @@ static bool _jql_match_in(
   iwrc *rcp) {
   struct jqval sleft; // Stack allocated left/right converted values
   struct jqval *lv = left, *rv = right;
-  if ((rv->type != JQVAL_JBLNODE) && (rv->vnode->type != JBV_ARRAY)) {
+  if ((rv->type != JQVAL_JBLNODE) || (rv->vnode->type != JBV_ARRAY)) {
     *rcp = _JQL_ERROR_UNMATCHED;
     return false;
   }
