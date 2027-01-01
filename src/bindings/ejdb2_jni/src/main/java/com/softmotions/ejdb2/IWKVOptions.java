@@ -29,7 +29,7 @@ public final class IWKVOptions implements Serializable {
   }
 
   public boolean isReadOnly() {
-    return (oflags & 0x4) != 0;
+    return (oflags & 0x2) != 0;
   }
 
   public long getRandomSeed() {

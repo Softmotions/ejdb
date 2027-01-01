@@ -192,7 +192,7 @@ public final class EJDB2 implements AutoCloseable {
    * Apply JSON merge patch (rfc7396) to the document identified by `id` or insert
    * new document under specified `id`.
    */
-  public void patchOrPut(String collection, String patch, long id) {
+  public void patchOrPut(String collection, String patch, long id) throws EJDB2Exception {
     _patch(collection, patch, id, true);
   }
 
@@ -200,7 +200,7 @@ public final class EJDB2 implements AutoCloseable {
    * Apply JSON merge patch (rfc7396) to the document identified by `id` or insert
    * new document under specified `id`.
    */
-  public void patchOrPut(String collection, JSON patch, long id) {
+  public void patchOrPut(String collection, JSON patch, long id) throws EJDB2Exception {
     _patch(collection, patch.toString(), id, true);
   }
 

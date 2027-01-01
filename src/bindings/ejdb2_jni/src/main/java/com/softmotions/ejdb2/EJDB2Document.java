@@ -30,7 +30,19 @@ public final class EJDB2Document {
   }
 
   @Override
+  public boolean equals(Object o) {
+    if (this == o) {
+      return true;
+    }
+    if (!(o instanceof EJDB2Document)) {
+      return false;
+    }
+    EJDB2Document that = (EJDB2Document) o;
+    return id == that.id && json.equals(that.json);
+  }
+
+  @Override
   public int hashCode() {
-    return json.hashCode();
+    return 31 * Long.hashCode(id) + json.hashCode();
   }
 }

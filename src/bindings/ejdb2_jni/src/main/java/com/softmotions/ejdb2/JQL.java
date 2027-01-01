@@ -8,6 +8,7 @@ import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.StringJoiner;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -94,8 +95,37 @@ public final class JQL implements AutoCloseable {
     return collection;
   }
 
+  /**
+   * Switch the collection used by this query. Reinitializes the query and clears
+   * bound placeholder values.
+   */
   public JQL setCollection(String collection) {
+    if (Objects.equals(this.collection, collection)) {
+      return this;
+    }
+    long h = _handle;
+    if (h != 0) {
+      _handle = 0;
+      Reference ref = refs.remove(h);
+      if (ref != null) {
+        ref.cleanup();
+      } else {
+        _destroy(h);
+      }
+    }
+    String previous = this.collection;
     this.collection = collection;
+    try {
+      _init(db, query, collection);
+    } catch (RuntimeException e) {
+      this.collection = previous;
+      if (_handle == 0) {
+        _init(db, query, previous);
+      }
+      refs.put(_handle, new Reference(this, refQueue));
+      throw e;
+    }
+    refs.put(_handle, new Reference(this, refQueue));
     return this;
   }
 
@@ -387,14 +417,16 @@ public final class JQL implements AutoCloseable {
    */
   @Override
   public void close() throws Exception {
-    Reference ref = refs.get(_handle);
+    long h = _handle;
+    if (h == 0) {
+      return;
+    }
+    _handle = 0;
+    Reference ref = refs.remove(h);
     if (ref != null) {
-      ref.enqueue();
+      ref.cleanup();
     } else {
-      long h = _handle;
-      if (h != 0) {
-        _destroy(h);
-      }
+      _destroy(h);
     }
   }
 

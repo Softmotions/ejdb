@@ -183,11 +183,11 @@ public class EJDB2Builder implements Serializable {
       return access_token;
     }
 
-    boolean getReadAnon() {
+    public boolean getReadAnon() {
       return read_anon;
     }
 
-    int getMaxBodySize() {
+    public int getMaxBodySize() {
       return max_body_size;
     }
 

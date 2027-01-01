@@ -2,9 +2,9 @@ package com.softmotions.ejdb2;
 
 import java.io.IOException;
 import java.io.StringWriter;
-import java.io.UnsupportedEncodingException;
 import java.io.Writer;
 import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -135,13 +135,13 @@ public final class JSON implements Comparable<JSON>, Cloneable {
   }
 
   JSON(byte[] buf, int off, int len) {
-    if (buf.length < off + len) {
+    if (off < 0 || len < 0 || buf.length < off + len) {
       throw new ArrayIndexOutOfBoundsException();
     }
-    if (off == 0) {
+    if (off == 0 && len == buf.length) {
       this.buf = buf;
     } else {
-      this.buf = new byte[len - off];
+      this.buf = new byte[len];
       System.arraycopy(buf, off, this.buf, 0, len);
     }
     tail = len;
@@ -151,7 +151,7 @@ public final class JSON implements Comparable<JSON>, Cloneable {
   }
 
   JSON(String data) {
-    this(data.getBytes());
+    this(data.getBytes(StandardCharsets.UTF_8));
   }
 
   private JSON(ValueType type, Object value) {
@@ -248,7 +248,11 @@ public final class JSON implements Comparable<JSON>, Cloneable {
     if (type != ValueType.OBJECT) {
       return UNKNOWN;
     }
-    Object v = ((Map<String, Object>) value).get(key);
+    Map<String, Object> map = (Map<String, Object>) value;
+    if (!map.containsKey(key)) {
+      return UNKNOWN;
+    }
+    Object v = map.get(key);
     return new JSON(ValueType.getTypeOf(v), v);
   }
 
@@ -410,10 +414,9 @@ public final class JSON implements Comparable<JSON>, Cloneable {
 
   private List<String> createPointer(String pointer) {
     if (pointer.charAt(0) == '#') {
-      try {
-        pointer = URLDecoder.decode(pointer, "UTF_8");
-      } catch (UnsupportedEncodingException e) {
-        throw new JSONException(e);
+      pointer = URLDecoder.decode(pointer.substring(1), StandardCharsets.UTF_8);
+      if (pointer.isEmpty()) {
+        return new ArrayList<>();
       }
     }
     if (pointer.isEmpty() || pointer.charAt(0) != '/') {
@@ -1337,11 +1340,12 @@ public final class JSON implements Comparable<JSON>, Cloneable {
     public ObjectBuilder putArray(String key, Consumer<ArrayBuilder> c) {
       ArrayBuilder b = new ArrayBuilder();
       c.accept(b);
+      value.put(key, b.toJSON().value);
       return this;
     }
 
     public ObjectBuilder putArray(String key, JSON val) {
-      if (val.type == ValueType.NULL) {
+      if (val == null || val.type == ValueType.NULL) {
         return putNull(key);
       }
       if (val.type != ValueType.ARRAY) {
@@ -1479,7 +1483,7 @@ public final class JSON implements Comparable<JSON>, Cloneable {
     }
     if (l1.size() > l2.size()) {
       return 1;
-    } else if (l2.size() < l2.size()) {
+    } else if (l2.size() > l1.size()) {
       return -1;
     } else {
       return 0;
@@ -1525,7 +1529,7 @@ public final class JSON implements Comparable<JSON>, Cloneable {
       case OBJECT:
         return compareRawObjects((Map<String, ?>) value, (Map<String, ?>) o.value);
       case ARRAY:
-        return compareRawLists((List<Object>) value, (List<Object>) value);
+        return compareRawLists((List<Object>) value, (List<Object>) o.value);
       case STRING:
         return ((String) value).compareTo(o.cast());
       case NUMBER:

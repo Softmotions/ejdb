@@ -386,7 +386,7 @@ JNIEXPORT void JNICALL Java_com_softmotions_ejdb2_EJDB2__1get(
   iwrc rc;
   struct ejdb *db;
   struct jbl *jbl = 0;
-  JBN_JSPRINT_CTX pctx;
+  JBN_JSPRINT_CTX pctx = { 0 };
 
   const char *coll = (*env)->GetStringUTFChars(env, coll_, 0);
   if (!coll) {
@@ -403,7 +403,7 @@ JNIEXPORT void JNICALL Java_com_softmotions_ejdb2_EJDB2__1get(
   rc = ejdb_get(db, coll, (int64_t) id, &jbl);
   RCGO(rc, finish);
 
-  rc = jbl_as_json(jbl, jbn_json_printer, &pctx, 0);
+  rc = jbl_as_json(jbl, jbn_json_printer, &pctx, pretty ? JBL_PRINT_PRETTY : 0);
   RCGO(rc, finish);
 
   rc = pctx.flushFn(&pctx);
@@ -429,7 +429,7 @@ JNIEXPORT void JNICALL Java_com_softmotions_ejdb2_EJDB2__1info(
   iwrc rc;
   struct ejdb *db;
   struct jbl *jbl = 0;
-  JBN_JSPRINT_CTX pctx;
+  JBN_JSPRINT_CTX pctx = { 0 };
 
   rc = jbn_db(env, thisObj, &db);
   RCGO(rc, finish);
@@ -545,7 +545,7 @@ finish:
   if (coll) {
     (*env)->ReleaseStringUTFChars(env, coll_, coll);
   }
-  if (patch_) {
+  if (patch) {
     (*env)->ReleaseStringUTFChars(env, patch_, patch);
   }
   if (rc) {
