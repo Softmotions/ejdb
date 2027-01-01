@@ -773,46 +773,46 @@ static iwrc _jb_idx_fill(struct jbidx *idx) {
 // Used to avoid deadlocks within a `iwkv_put` context
 static iwrc _jb_put_handler_after(iwrc rc, struct _jb_put_handler_ctx *ctx) {
   struct iwkv_val *oldval = &ctx->oldval;
-  if (rc) {
-    if (oldval->size) {
-      iwkv_val_dispose(oldval);
-    }
-    return rc;
-  }
-  struct jbl *prev;
   struct jbl jblprev = JBL_INITIALIZER;
+  struct jbl *prev = oldval->size ? &jblprev : 0;
   struct jbcoll *jbc = ctx->jbc;
-  if (oldval->size) {
-    rc = jbl_init_from_buf(&jblprev, oldval->data, oldval->size, true);
-    RCGO(rc, finish);
-    prev = &jblprev;
-  } else {
-    prev = 0;
+  RCGO(rc, finish);
+
+  if (prev) {
+    RCC(rc, rollback, jbl_init_from_buf(prev, oldval->data, oldval->size, true));
   }
-  struct jbidx *fail_idx = 0;
   for (struct jbidx *idx = jbc->idx; idx; idx = idx->next) {
     rc = _jb_idx_record_add(idx, ctx->id, ctx->jbl, prev);
     if (rc) {
-      fail_idx = idx;
-      goto finish;
+      // Restore only the old key here. The conflicting key belongs to another document.
+      if (prev) {
+        IWRC(_jb_idx_record_add(idx, ctx->id, prev, 0), rc);
+      }
+      for (struct jbidx *it = jbc->idx; it != idx; it = it->next) {
+        IWRC(_jb_idx_record_add(it, ctx->id, prev, ctx->jbl), rc);
+      }
+      goto rollback;
     }
   }
   if (!prev) {
     _jb_meta_nrecs_update(jbc->db, jbc->dbid, 1);
     jbc->rnum += 1;
   }
+  goto finish;
+
+rollback:
+  {
+    struct iwkv_val key = { .data = &ctx->id, .size = sizeof(ctx->id) };
+    if (prev) {
+      IWRC(iwkv_put(jbc->cdb, &key, oldval, 0), rc);
+    } else {
+      IWRC(iwkv_del(jbc->cdb, &key, 0), rc);
+    }
+  }
 
 finish:
-  if (oldval->size) {
+  if (prev) {
     iwkv_val_dispose(oldval);
-  }
-  if (rc && !oldval->size) {
-    // Cleanup on error inserting new record
-    struct iwkv_val key = { .data = &ctx->id, .size = sizeof(ctx->id) };
-    for (struct jbidx *idx = jbc->idx; idx && idx != fail_idx; idx = idx->next) {
-      IWRC(_jb_idx_record_remove(idx, ctx->id, ctx->jbl), rc);
-    }
-    IWRC(iwkv_del(jbc->cdb, &key, 0), rc);
   }
   return rc;
 }
@@ -1909,7 +1909,7 @@ iwrc ejdb_open(const struct ejdb_opts *_opts, struct ejdb **ejdbp) {
 
   iwrc rc = ejdb_init();
   RCRET(rc);
- 
+
   if (!_opts || !_opts->kv.path || !ejdbp) {
     return IW_ERROR_INVALID_ARGS;
   }

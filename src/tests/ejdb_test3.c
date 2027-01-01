@@ -1,4 +1,8 @@
+// Exercise JQL lookups and updates against indexed collections, including rejected writes.
+#include "ejdb2.h"
 #include "ejdb_test.h"
+#include <iowow/iwjbl.h>
+#include <iowow/iwkv.h>
 #include "iwtests.h"
 
 static int init_suite(void) {
@@ -1302,6 +1306,64 @@ static void ejdb_test3_11(void) {
   IW_TEST_ASSERT_EQUAL_FATAL(rc, 0);
 }
 
+// A conflict on /v must preserve both documents and undo the earlier change to /n.
+static void ejdb_test3_12(void) {
+  struct ejdb_opts opts = {
+    .kv = { .path = "ejdb_test3_12.db", .oflags = IWKV_TRUNC }
+  };
+  struct ejdb *db;
+  struct jbl *doc;
+  int64_t id = 2;
+  IW_TEST_ASSERT_EQUAL_FATAL(ejdb_open(&opts, &db), 0);
+  IW_TEST_ASSERT_EQUAL_FATAL(ejdb_ensure_index(db, "c1", "/v", EJDB_IDX_UNIQUE | EJDB_IDX_STR), 0);
+  IW_TEST_ASSERT_EQUAL_FATAL(ejdb_ensure_index(db, "c1", "/n", EJDB_IDX_UNIQUE | EJDB_IDX_I64), 0);
+  IW_TEST_ASSERT_EQUAL_FATAL(put_json(db, "c1", "{'v':'one','n':10}"), 0);
+  IW_TEST_ASSERT_EQUAL_FATAL(put_json(db, "c1", "{'v':'two','n':20}"), 0);
+
+  iwrc rc = put_json2(db, "c1", "{'v':'one','n':30}", &id);
+  IW_TEST_ASSERT_EQUAL_FATAL(rc, EJDB_ERROR_UNIQUE_INDEX_CONSTRAINT_VIOLATED);
+
+  for (int pass = 0; pass < 2; ++pass) {
+    if (pass) {
+      IW_TEST_ASSERT_EQUAL_FATAL(ejdb_close(&db), 0);
+      opts.kv.oflags = 0;
+      IW_TEST_ASSERT_EQUAL_FATAL(ejdb_open(&opts, &db), 0);
+    }
+    const char *v;
+    int64_t n;
+    IW_TEST_ASSERT_EQUAL_FATAL(ejdb_get(db, "c1", id, &doc), 0);
+    IW_TEST_ASSERT_EQUAL_FATAL(jbl_object_get_str(doc, "v", &v), 0);
+    IW_TEST_ASSERT_STR_EQUAL(v, "two");
+    IW_TEST_ASSERT_EQUAL_FATAL(jbl_object_get_i64(doc, "n", &n), 0);
+    IW_TEST_ASSERT_EQUAL(n, 20);
+    jbl_destroy(&doc);
+
+    static const struct {
+      const char *query;
+      int64_t     id;
+    } cases[] = {
+      { "/[v=one]", 1 }, { "/[v=two]", 2 }, { "/[n=20]", 2 }
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+      struct ejdb_list *list;
+      IW_TEST_ASSERT_EQUAL_FATAL(ejdb_list2(db, "c1", cases[i].query, 0, &list), 0);
+      IW_TEST_ASSERT_PTR_NOT_NULL_FATAL(list->first);
+      IW_TEST_ASSERT_EQUAL(list->first->id, cases[i].id);
+      IW_TEST_ASSERT_PTR_NULL(list->first->next);
+      ejdb_list_destroy(&list);
+    }
+  }
+  // Neither rejected write should claim ID 3 or the new /n key.
+  rc = put_json(db, "c1", "{'v':'two','n':30}");
+  IW_TEST_ASSERT_EQUAL_FATAL(rc, EJDB_ERROR_UNIQUE_INDEX_CONSTRAINT_VIOLATED);
+  IW_TEST_ASSERT_EQUAL(ejdb_get(db, "c1", 3, &doc), IWKV_ERROR_NOTFOUND);
+  jbl_destroy(&doc);
+  id = 0;
+  IW_TEST_ASSERT_EQUAL_FATAL(put_json2(db, "c1", "{'v':'three','n':30}", &id), 0);
+  IW_TEST_ASSERT_EQUAL(id, 3);
+  IW_TEST_ASSERT_EQUAL_FATAL(ejdb_close(&db), 0);
+}
+
 int main(int argc, char *argv[]) {
   static const struct iw_test_case cases[] = {
     IW_TEST_CASE(ejdb_test3_1),
@@ -1315,6 +1377,7 @@ int main(int argc, char *argv[]) {
     IW_TEST_CASE(ejdb_test3_9),
     IW_TEST_CASE(ejdb_test3_10),
     IW_TEST_CASE(ejdb_test3_11),
+    IW_TEST_CASE(ejdb_test3_12),
   };
   return iw_test_run(argc, argv, IW_TEST_SUITE("ejdb_test3", cases, init_suite, clean_suite));
 }
