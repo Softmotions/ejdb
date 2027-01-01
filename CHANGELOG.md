@@ -1,3 +1,12 @@
+# [v2.105] - 2027-01-01
+
+- Added static Emscripten wasm32 builds with `toolchains/emscripten-wasm32.autark`.
+  The single-threaded engine uses direct writes without WAL. HTTP/WebSocket
+  server support is disabled by default on this target.
+- Added a Node.js runner for the wasm32 core and JQL tests and documented
+  persistent storage with NODEFS and IDBFS.
+- Updated to iwnet v1.8.4 with iowow v1.8.2 and binn-c v0.2.3.
+
 # [v2.104] - 2027-01-01
 
 - Updated to iwnet v1.8.3 (with iowow v1.8.1): Windows (MinGW-w64) support,

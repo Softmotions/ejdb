@@ -4,7 +4,9 @@
 
 #ifdef __EMSCRIPTEN__
 #include <pthread.h>
-#include <sys/mman.h>
+#include <stddef.h>
+#include <sys/types.h>
+
 // Emscripten declares pthread_setname_np() but its libc does not define it.
 __attribute__((weak)) int pthread_setname_np(pthread_t thread, const char *name) {
   (void) thread;

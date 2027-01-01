@@ -1,5 +1,5 @@
 #include "jqp.h"
-#include "ejdb2_internal.h"
+#include "ejdb2.h"
 #include <iowow/iwxstr.h>
 #include <iowow/iwutils.h>
 #include "iwtests.h"
@@ -338,7 +338,7 @@ static void jql_test_1_4(void) {
 static void jql_test_1_5(void) {
   struct jql *q = 0;
   JBL jbl = 0;
-  JBL_NODE n = 0, n2 = 0;
+  JBL_NODE n = 0;
   IWXSTR *xstr = iwxstr_new();
   IWPOOL *pool = iwpool_create_empty();
   IW_TEST_ASSERT_PTR_NOT_NULL_FATAL(pool);

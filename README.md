@@ -24,6 +24,7 @@ EJDB2 is an embeddable JSON database engine published under MIT license.
   * [iOS](https://github.com/Softmotions/EJDB2Swift)
   * [Linux](#linux)
   * [Windows](#windows)
+  * [Emscripten (wasm32)](#emscripten-wasm32)
 * **[JQL query language](#jql)**
   * [Grammar](#jql-grammar)
   * [Quick into](#jql-quick-introduction)
@@ -122,6 +123,27 @@ Use `-f`/`IW_TEST_FILTER` or `--no-log` to control the test runner as usual.
 The fork-based crash/corruption tests (`ejdb_test6`) and the libcurl-based
 `jbr_test1` HTTP client test are not built on Windows. The `jbs` server is
 built as `jbs.exe`.
+
+## Emscripten (wasm32)
+
+Static wasm32 builds use the Emscripten SDK and run the tests in Node.js:
+
+```sh
+BUILD_TYPE=Debug EJDB_RUN_TESTS=1 ./build.sh \
+  --toolchain=toolchains/emscripten-wasm32.autark -H autark-cache/wasm32
+```
+
+The Emscripten target is single-threaded. HTTP/WebSocket server support is
+disabled by default (`EJDB_ENABLE_HTTP=0`), and databases use direct writes
+without the WAL background checkpoint thread. The fork-based `ejdb_test6` and
+libcurl-based `jbr_test1` tests are not built.
+
+Link applications with `emcc` and `pkg-config --static --cflags --libs libejdb2`
+from the wasm32 installation to include the required `-Wl,--wrap=mmap` flag.
+The default filesystem stores data in memory. For persistence, mount NODEFS in
+Node.js or IDBFS in a browser. With IDBFS, wait for `FS.syncfs(true, callback)`
+before opening the database and for `FS.syncfs(false, callback)` after closing it.
+
 
 
 # JQL
