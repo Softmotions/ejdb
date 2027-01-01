@@ -3,11 +3,6 @@
 #include "jqp.h"
 #include <iowow/iwconv.h>
 
-#ifdef _WIN32
-#include <libiberty/libiberty.h>
-#define strndup(c__, s__) xstrndup(c__, s__)
-#endif
-
 #include <iowow/iwre.h>
 #include <errno.h>
 #include <stddef.h>
@@ -249,7 +244,7 @@ static void _freefn_str(void *v, void *op) {
 }
 
 iwrc jql_set_str3(struct jql *q, const char *placeholder, int index, const char *val_, size_t val_len) {
-  char *val = strndup(val_, val_len);
+  char *val = iwu_strndup(val_, val_len);
   if (!val) {
     return iwrc_set_errno(IW_ERROR_ALLOC, errno);
   }

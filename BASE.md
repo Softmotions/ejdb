@@ -43,14 +43,14 @@ EJDB2 is an embeddable JSON database engine published under MIT license.
 ## Status
 
 * **EJDB 2.0 core engine is well tested and used in various heavily loaded deployments**
-* Tested on `Linux`, `macOS` and `FreeBSD`.
+* Tested on `Linux`, `macOS`, `FreeBSD` and `Windows` (MinGW-w64).
 
 
 ## Building from sources 
 
 **Prerequisites**
 
-* Linux, macOS or FreeBSD
+* Linux, macOS, FreeBSD or Windows (MinGW-w64)
 * gcc or clang compiler
 * pkgconf or pkg-config
 
@@ -78,3 +78,47 @@ EJDB2 is an embeddable JSON database engine published under MIT license.
 ```sh
 ./build.sh --prefix=$HOME/.local
 ```
+
+## Windows
+
+Windows builds use MinGW-w64 (GCC or clang) with winpthreads, as provided by
+MSYS2 or a Linux cross toolchain. No external libraries are required beyond
+the MinGW-w64 runtime.
+
+### Native build (MSYS2 / MinGW64 shell)
+
+Install the MinGW-w64 toolchain in an MSYS2 MINGW64 shell and build with GCC:
+
+```sh
+pacman -S --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-pkgconf unzip curl
+CC=gcc ./build.sh
+```
+
+### Cross compilation from Linux
+
+With the `x86_64-w64-mingw32` toolchain installed (for example
+`gcc-mingw-w64-x86-64` and `binutils-mingw-w64-x86-64` on Debian/Ubuntu):
+
+```sh
+./build.sh --toolchain=toolchains/windows-x86_64.autark -H autark-cache/windows-x86_64
+```
+
+Add `EJDB_BUILD_SHARED_LIBS=1` to build `libejdb2.dll` together with its
+import library `libejdb2.dll.a`.
+
+### Testing under Wine
+
+Build the Windows test executables on Linux with the MinGW-w64 toolchain and run
+them on the build host through Wine:
+
+```sh
+export WINEPREFIX=/tmp/wineprefix WINEDEBUG=-all DISPLAY=
+AUTARK_TOOLCHAIN=toolchains/windows-x86_64.autark \
+  BUILD_TYPE=Debug EJDB_RUN_TESTS=1 \
+  ./build.sh -c -H autark-cache/windows-x86_64
+```
+
+Use `-f`/`IW_TEST_FILTER` or `--no-log` to control the test runner as usual.
+The fork-based crash/corruption tests (`ejdb_test6`) and the libcurl-based
+`jbr_test1` HTTP client test are not built on Windows. The `jbs` server is
+built as `jbs.exe`.

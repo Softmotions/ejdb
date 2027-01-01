@@ -58,11 +58,13 @@ static void _version(void) {
 }
 
 int main(int argc, char *argv[]) {
+#ifndef _WIN32
   signal(SIGPIPE, SIG_IGN);
   signal(SIGHUP, SIG_IGN);
   signal(SIGALRM, SIG_IGN);
   signal(SIGUSR1, SIG_IGN);
   signal(SIGUSR2, SIG_IGN);
+#endif
   if (signal(SIGTERM, _on_signal) == SIG_ERR) {
     return EXIT_FAILURE;
   }

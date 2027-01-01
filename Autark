@@ -77,7 +77,7 @@ set {
 if { !defined { IWNET_URL } 
   set {
     IWNET_URL
-    https://github.com/Softmotions/iwnet/archive/refs/tags/v1.8.2.zip
+    https://github.com/Softmotions/iwnet/archive/refs/tags/v1.8.3.zip
   }
 }
 
@@ -177,7 +177,8 @@ set {
   }
   if { defined { SYSTEM_WINDOWS } 
     -D__USE_MINGW_ANSI_STDIO
-    -Wno-pedantic-ms-format"
+    -Wno-pedantic-ms-format
+    -DWIN32_LEAN_AND_MEAN
   }
   if { defined { IW_BLOCKS } 
     -fblocks

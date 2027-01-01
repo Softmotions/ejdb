@@ -3,10 +3,26 @@ cc {
   set { _ ..${CFLAGS} -DIW_STATIC }
 }
 
-run {
-  exec { ${CC} ${CC_OBJS} set { _ ${LIBEJDB_A} ..${LDFLAGS} } -o jbs }
-  consumes { ${CC_OBJS} ${LIBEJDB_A} }
-  produces { jbs }
+set {
+  JBS_EXE jbs
+}
+if { defined { SYSTEM_WINDOWS }
+  set { JBS_EXE jbs.exe }
 }
 
-install { ${INSTALL_BIN_DIR} jbs }
+set {
+  LDFLAGS_JBS
+  ${LIBEJDB_A}
+  ..${LDFLAGS}
+  if { defined { SYSTEM_WINDOWS }
+    -static
+  }
+}
+
+run {
+  exec { ${CC} ${CC_OBJS} ${LDFLAGS_JBS} -o ${JBS_EXE} }
+  consumes { ${CC_OBJS} ${LIBEJDB_A} }
+  produces { ${JBS_EXE} }
+}
+
+install { ${INSTALL_BIN_DIR} ${JBS_EXE} }

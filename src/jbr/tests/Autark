@@ -1,32 +1,36 @@
-cc {
-  jbr_test1.c
-  set { _ ..${CFLAGS} -DIW_STATIC -DIW_TESTS -DIW_TEST_HARNESS="ejdb2" -I S{src/tests} }
-}
-
-set {
-  LDFLAGS_TEST
-  ..${LDFLAGS_TEST}
-  ..@@{${PKGCONF} --libs libcurl}
-}
-
-foreach {
-  OBJ
-  ${CC_OBJS}
-  run {
-    exec { ${CC} ${OBJ} ${LDFLAGS_TEST} -o %{${OBJ}} }
-    consumes { ${LIBEJDB_A} ${OBJ} }
-    produces { %{${OBJ}} }
+# jbr_test1 uses libcurl. Skip it on Windows where no target libcurl is
+# assumed to be available in the MinGW-w64 build environment.
+if { !defined { SYSTEM_WINDOWS }
+  cc {
+    jbr_test1.c
+    set { _ ..${CFLAGS} -DIW_STATIC -DIW_TESTS -DIW_TEST_HARNESS="ejdb2" -I S{src/tests} }
   }
-}
 
-if { ${EJDB_RUN_TESTS}
- foreach {
+  set {
+    LDFLAGS_TEST
+    ..${LDFLAGS_TEST}
+    ..@@{${PKGCONF} --libs libcurl}
+  }
+
+  foreach {
     OBJ
     ${CC_OBJS}
     run {
-      always
-      shell { %{${OBJ}} }
-      consumes { %{${OBJ}} }
+      exec { ${CC} ${OBJ} ${LDFLAGS_TEST} -o ^{%{${OBJ}} ${TEST_EXE}} }
+      consumes { ${LIBEJDB_A} ${OBJ} }
+      produces { ^{%{${OBJ}} ${TEST_EXE}} }
+    }
+  }
+
+  if { ${EJDB_RUN_TESTS}
+   foreach {
+      OBJ
+      ${CC_OBJS}
+      run {
+        always
+        shell { ${TEST_RUNNER} ^{%{${OBJ}} ${TEST_EXE}} }
+        consumes { ${OBJ} }
+      }
     }
   }
 }

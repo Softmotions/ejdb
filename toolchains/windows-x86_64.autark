@@ -1,0 +1,28 @@
+# MinGW-w64 cross compilation toolchain descriptor for 64-bit Windows.
+#
+# Prerequisites (Debian/Ubuntu package names):
+#   gcc-mingw-w64-x86-64, binutils-mingw-w64-x86-64
+#
+# Usage:
+#   ./build.sh --toolchain=toolchains/windows-x86_64.autark -H autark-cache/windows-x86_64
+#
+# An emulator such as Wine can be declared with the optional runner key
+# (runner { wine }) to let the target system probe and test cases run on the
+# build host.
+toolchain {
+  id       { windows-x86_64 }
+  system   { windows }
+  arch     { x86_64 }
+  arch-alt { x64 }
+  bits     { 64 }
+  endian   { little }
+  cc       { x86_64-w64-mingw32-gcc }
+  cxx      { x86_64-w64-mingw32-g++ }
+  ar       { x86_64-w64-mingw32-ar }
+  ranlib   { x86_64-w64-mingw32-ranlib }
+  strip    { x86_64-w64-mingw32-strip }
+  host-cc  { cc }
+  host-cxx { c++ }
+  host-ar  { ar }
+  sysroot  { /usr/x86_64-w64-mingw32 }
+}

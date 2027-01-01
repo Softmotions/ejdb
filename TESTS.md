@@ -327,3 +327,21 @@ IW_TEST_FILTER=reopen,walfuzz IOWOW_RUN_TESTS=1 ./build.sh -c
 A new test executable is listed in the `src/<module>/tests/Autark` file. The
 binaries and their logs are placed into `autark-cache/src/<module>/tests/`.
 See the [README](README.md#tests) for the project specific details.
+
+## Windows tests under Wine
+
+Windows test executables are cross-compiled with MinGW-w64 and can be executed
+on the build host through Wine. For EJDB2:
+
+```sh
+export WINEPREFIX=/tmp/wineprefix WINEDEBUG=-all DISPLAY=
+AUTARK_TOOLCHAIN=toolchains/windows-x86_64.autark \
+  BUILD_TYPE=Debug EJDB_RUN_TESTS=1 \
+  ./build.sh -c -H autark-cache/windows-x86_64
+```
+
+Autark uses `wine` as the test runner for cross Windows builds. The test
+executables are linked statically, so `libwinpthread-1.dll` is not required
+next to them. The fork-based `ejdb_test6` crash/corruption tests and the
+libcurl-based `jbr_test1` HTTP client test are not built on Windows. See
+[README](README.md#windows) for the Windows build instructions.

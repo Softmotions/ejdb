@@ -7,9 +7,9 @@ foreach {
   OBJ
   ${CC_OBJS}
   run {
-    exec { ${CC} ${OBJ} ${LDFLAGS_TEST} -o %{${OBJ}} }
+    exec { ${CC} ${OBJ} ${LDFLAGS_TEST} -o ^{%{${OBJ}} ${TEST_EXE}} }
     consumes { ${LIBEJDB_A} ${OBJ} }
-    produces { %{${OBJ}} }
+    produces { ^{%{${OBJ}} ${TEST_EXE}} }
   }
 }
 
@@ -21,8 +21,8 @@ if { ${EJDB_RUN_TESTS}
     ${CC_OBJS}
     run {
       always
-      shell { %{${OBJ}} }
-      consumes { %{${OBJ}} }
+      shell { ${TEST_RUNNER} ^{%{${OBJ}} ${TEST_EXE}} }
+      consumes { ${OBJ} }
     }
   }
 }

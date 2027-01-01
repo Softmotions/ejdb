@@ -24,6 +24,13 @@ set {
   ejdb2.h
 }
 
+if { defined { SYSTEM_WINDOWS }
+  set { TEST_EXE .exe }
+  if { defined { SYSTEM_CROSS }
+    set { TEST_RUNNER ${SYSTEM_RUNNER wine} }
+  }
+}
+
 include { jql/Autark }
 include { jbi/Autark }
 
@@ -52,6 +59,9 @@ set {
 
 set {
   LDFLAGS_TEST
+  if { defined { SYSTEM_WINDOWS }
+    -static
+  }
   ${LIBEJDB_A}
   ..${LDFLAGS}
 }
@@ -69,11 +79,39 @@ run {
 install { ${INSTALL_LIB_DIR} ${LIBEJDB_A} }
 
 if { ${EJDB_BUILD_SHARED_LIBS}
-  if {!defined {SYSTEM_DARWIN}
+  if { defined { SYSTEM_WINDOWS }
     set {
       LIBEJDB_SO_BASE
-      libejdb2.so
+      libejdb2.dll
     }
+    set {
+      LIBEJDB_SO_BIN
+      ${LIBEJDB_SO_BASE}
+    }
+    set {
+      LIBEJDB_IMPLIB
+      libejdb2.dll.a
+    }
+    run {
+      exec { ${CC} -shared -Wl,--export-all-symbols -Wl,--out-implib=libejdb2.dll.a -o ${LIBEJDB_SO_BIN} ${CC_OBJS} ${LDFLAGS} }
+      if { ${STRIP_CMD}
+        exec { ${STRIP_CMD} ${LIBEJDB_SO_BIN} }
+      }
+      consumes {
+        ${CC_OBJS}
+      }
+      produces {
+        ${LIBEJDB_SO_BIN}
+        ${LIBEJDB_IMPLIB}
+      }
+    }
+    install { ${INSTALL_LIB_DIR} ${LIBEJDB_SO_BIN} ${LIBEJDB_IMPLIB} }
+  } else {
+    if {!defined {SYSTEM_DARWIN}
+      set {
+        LIBEJDB_SO_BASE
+        libejdb2.so
+      }
     set {
       LIBEJDB_SO_BIN
       ^{${LIBEJDB_SO_BASE} . ${META_VERSION}}
@@ -126,14 +164,15 @@ if { ${EJDB_BUILD_SHARED_LIBS}
       }
     }
   }
-  run {
-    exec { ln -sf ${LIBEJDB_SO_BIN} ${LIBEJDB_SO_NAME} }
-    exec { ln -sf ${LIBEJDB_SO_BIN} ${LIBEJDB_SO_BASE} }
-    consumes {
-      ${LIBEJDB_SO_BIN}
+    run {
+      exec { ln -sf ${LIBEJDB_SO_BIN} ${LIBEJDB_SO_NAME} }
+      exec { ln -sf ${LIBEJDB_SO_BIN} ${LIBEJDB_SO_BASE} }
+      consumes {
+        ${LIBEJDB_SO_BIN}
+      }
     }
+    install { ${INSTALL_LIB_DIR} ${LIBEJDB_SO_BIN} ${LIBEJDB_SO_BASE} ${LIBEJDB_SO_NAME} }
   }
-  install { ${INSTALL_LIB_DIR} ${LIBEJDB_SO_BIN} ${LIBEJDB_SO_BASE} ${LIBEJDB_SO_NAME} }
 }
 
 install { ${INSTALL_PKGCONFIG_DIR} libejdb2.pc }

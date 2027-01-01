@@ -49,7 +49,7 @@ typedef struct jbr*JBR;
  * @return `0` on success.
  *          Any non zero error codes.
  */
-iwrc jbr_start(struct ejdb *db, const struct ejdb_opts *opts, struct jbr **out_jbr);
+IW_EXPORT iwrc jbr_start(struct ejdb *db, const struct ejdb_opts *opts, struct jbr **out_jbr);
 
 /**
  * @brief Requests the HTTP/WebSocket endpoint shutdown.
@@ -60,14 +60,14 @@ iwrc jbr_start(struct ejdb *db, const struct ejdb_opts *opts, struct jbr **out_j
  *
  * @param db Database handle. Not zero.
  */
-void jbr_shutdown_request(struct ejdb *db);
+IW_EXPORT void jbr_shutdown_request(struct ejdb *db);
 
 /**
  * @brief Waits for the HTTP/WebSocket endpoint to stop and releases its handle.
  *
  * @param jbr Server handle returned by `jbr_start()`. Can be zero.
  */
-void jbr_shutdown_wait(struct jbr *jbr);
+IW_EXPORT void jbr_shutdown_wait(struct jbr *jbr);
 
 /**
  * @brief Registers HTTP/WebSocket API error codes.
@@ -77,7 +77,7 @@ void jbr_shutdown_wait(struct jbr *jbr);
  * @return `0` on success.
  *          Any non zero error codes.
  */
-iwrc jbr_init(void);
+IW_EXPORT iwrc jbr_init(void);
 
 IW_EXTERN_C_END;
 #endif
