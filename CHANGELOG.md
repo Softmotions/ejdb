@@ -1,3 +1,14 @@
+# [v2.107] - 2027-01-01
+
+- Android: fixed cross builds sharing the host nested iwnet cache; nested iwnet
+  builds now use an isolated per-target cache (`-H C{iwnet}`), so Android builds
+  no longer inherit host Blocks checks or artifacts.
+- Android: fixed the Blocks feature probe to require `<Block.h>` and
+  BlocksRuntime symbols, so Android NDK builds do not define `IW_BLOCKS` and
+  compile cleanly.
+- Android: verified all supported ABIs (`armeabi-v7a`, `arm64-v8a`, `x86`,
+  `x86_64`), Gradle AAR assembly and x86_64 instrumentation tests.
+
 # [v2.106] - 2027-01-01
 
 - Java JNI binding: added comprehensive tests covering all `EJDB2`, `EJDB2Builder`,
