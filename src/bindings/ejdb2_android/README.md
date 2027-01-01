@@ -156,7 +156,8 @@ The checks are feature probes compiled for the target, so a probe that reports a
 failure only means that the feature is not available for this target.  The
 following messages are normal and do not affect the produced library:
 
-* `ld.lld: error: unable to find library -lBlocksRuntime` - the NDK ships no
+* `./test_blocks.c: fatal error: 'Block.h' file not found` and
+  `ld.lld: error: unable to find library -lBlocksRuntime` - the NDK ships no
   Clang Blocks runtime, so `IW_BLOCKS` is not set.  The same probe also fails on
   build hosts without `libBlocksRuntime`.
 * `test_qsort_r.c: ... error: call to undeclared function 'qsort_r'` - bionic

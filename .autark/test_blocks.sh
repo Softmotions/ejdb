@@ -11,9 +11,12 @@ usage() {
 [ -n "$DEFINE_VAR" ] || usage
 
 cat > "test_blocks.c" <<'EOF'
+#include <Block.h>
 int main() {
   void (^block)(void) = ^{ };
-  block();
+  void (^copy)(void) = Block_copy(block);
+  copy();
+  Block_release(copy);
   return 0;
 }
 EOF
