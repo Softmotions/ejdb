@@ -2,6 +2,26 @@
 #include <iowow/iwconv.h>
 #include <iowow/wyhash32.h>
 
+#ifdef __EMSCRIPTEN__
+#include <pthread.h>
+#include <sys/mman.h>
+// Emscripten declares pthread_setname_np() but its libc does not define it.
+__attribute__((weak)) int pthread_setname_np(pthread_t thread, const char *name) {
+  (void) thread;
+  (void) name;
+  return 0;
+}
+
+// Emscripten rejects mmap() address hints.
+void* __real_mmap(void *addr, size_t len, int prot, int flags, int fd, off_t off);
+
+void* __wrap_mmap(void *addr, size_t len, int prot, int flags, int fd, off_t off) {
+  (void) addr;
+  return __real_mmap(0, len, prot, flags, fd, off);
+}
+
+#endif
+
 #ifdef IW_BLOCKS
 #include <Block.h>
 #endif
@@ -1967,6 +1987,10 @@ iwrc ejdb_open(const struct ejdb_opts *_opts, struct ejdb **ejdbp) {
   kvopts.wal.enabled = !db->opts.no_wal;
   kvopts.wal.wal_lock_interceptor = _jb_wal_lock_interceptor;
   kvopts.wal.wal_lock_interceptor_opaque = db;
+#ifdef __EMSCRIPTEN__
+  // Single-threaded Emscripten builds have no WAL checkpoint worker.
+  kvopts.wal.enabled = false;
+#endif
 
   RCC(rc, finish, iwkv_open(&kvopts, &db->iwkv));
 

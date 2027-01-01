@@ -2,9 +2,14 @@ check {
   changelog_md.sh { S{CHANGELOG.md} }
   git_revision.sh
   system.sh
-  test_blocks.sh { IW_BLOCKS }
   test_pthread.sh
   test_qsort_r.sh
+}
+
+if { !defined { SYSTEM_EMSCRIPTEN }
+  check {
+    test_blocks.sh { IW_BLOCKS }
+  }
 }
 
 meta {
@@ -25,7 +30,7 @@ option { IWNET_URL                IWNET external project sources URL }
 option { EJDB_BUILD_SHARED_LIBS   Build shared libraries }
 option { EJDB_BUILD_TESTS         Build test cases }
 option { EJDB_RUN_TESTS           Build and run test cases }
-option { EJDB_ENABLE_HTTP         Build the HTTP/WebSocket server (src/jbr, requires iwnet). Default: 1 }
+option { EJDB_ENABLE_HTTP         Build the HTTP/WebSocket server (src/jbr, requires iwnet). Default: 0 on Emscripten, 1 otherwise }
 option { ENABLE_ASAN              Turn on address sanitizer }
 option { ENABLE_UBSAN             Turn on UB sanitizer }
 option { ENABLE_DEBINFO           Generate debuginfo even in release mode }
@@ -36,8 +41,14 @@ set {
 }
 
 if { !defined { EJDB_ENABLE_HTTP }
-  set {
-    EJDB_ENABLE_HTTP 1
+  if { defined { SYSTEM_EMSCRIPTEN }
+    set {
+      EJDB_ENABLE_HTTP 0
+    }
+  } else {
+    set {
+      EJDB_ENABLE_HTTP 1
+    }
   }
 }
 
@@ -78,7 +89,7 @@ set {
 if { !defined { IWNET_URL } 
   set {
     IWNET_URL
-    https://github.com/Softmotions/iwnet/archive/refs/tags/v1.8.3.zip
+    https://github.com/Softmotions/iwnet/archive/refs/tags/v1.8.4.zip
   }
 }
 
@@ -100,6 +111,9 @@ include { peg.autark }
 
 set {
   LDFLAGS_PKGCONF
+  if { defined { SYSTEM_EMSCRIPTEN }
+    -Wl,--wrap=mmap
+  }
 }
 
 set {

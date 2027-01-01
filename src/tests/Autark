@@ -5,7 +5,7 @@ cc {
     ejdb_test3.c
     ejdb_test4.c
     ejdb_test5.c
-    if { !defined { SYSTEM_WINDOWS }
+    if { and { !defined { SYSTEM_WINDOWS } !defined { SYSTEM_EMSCRIPTEN } }
       ejdb_test6.c
     }
   }

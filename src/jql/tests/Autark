@@ -3,11 +3,24 @@ cc {
   set { _ ..${CFLAGS} -DIW_STATIC -DIW_TESTS -DIW_TEST_HARNESS="ejdb2" -I S{src/tests} }
 }
 
+set {
+  JQL_TEST_DATA_DIR S{src/jql/tests/data}
+}
+
+set {
+  LDFLAGS_JQL_TEST
+  ${LDFLAGS_TEST}
+  if { defined { SYSTEM_EMSCRIPTEN }
+    --preload-file
+    ^{${JQL_TEST_DATA_DIR} @data}
+  }
+}
+
 foreach {
   OBJ
   ${CC_OBJS}
   run {
-    exec { ${CC} ${OBJ} ${LDFLAGS_TEST} -o ^{%{${OBJ}} ${TEST_EXE}} }
+    exec { ${CC} ${OBJ} ${LDFLAGS_JQL_TEST} -o ^{%{${OBJ}} ${TEST_EXE}} }
     consumes { ${LIBEJDB_A} ${OBJ} }
     produces { ^{%{${OBJ}} ${TEST_EXE}} }
   }

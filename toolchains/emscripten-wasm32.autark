@@ -1,0 +1,21 @@
+# Static Emscripten wasm32 toolchain for Node.js.
+#
+# Prerequisites: Emscripten SDK (emcc) and Node.js.
+#
+# Usage:
+#   ./build.sh --toolchain=toolchains/emscripten-wasm32.autark -H autark-cache/wasm32
+toolchain {
+  id       { emscripten-wasm32 }
+  system   { emscripten }
+  arch     { wasm32 }
+  bits     { 32 }
+  endian   { little }
+  cc       { emcc }
+  cxx      { em++ }
+  ar       { emar }
+  ranlib   { emranlib }
+  strip    { emstrip }
+  host-cc  { cc }
+  host-cxx { c++ }
+  host-ar  { ar }
+}

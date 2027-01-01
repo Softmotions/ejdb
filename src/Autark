@@ -31,6 +31,10 @@ if { defined { SYSTEM_WINDOWS }
   }
 }
 
+if { defined { SYSTEM_EMSCRIPTEN }
+  set { TEST_RUNNER node }
+}
+
 include { jql/Autark }
 include { jbi/Autark }
 
@@ -63,6 +67,9 @@ set {
     -static
   }
   ${LIBEJDB_A}
+  if { defined { SYSTEM_EMSCRIPTEN }
+    -sENVIRONMENT=node -sEXIT_RUNTIME=1 -sALLOW_MEMORY_GROWTH -sSTACK_SIZE=1048576
+  }
   ..${LDFLAGS}
 }
 

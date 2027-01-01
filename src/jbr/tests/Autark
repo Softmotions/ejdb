@@ -1,6 +1,6 @@
 # jbr_test1 uses libcurl. Skip it on Windows where no target libcurl is
 # assumed to be available in the MinGW-w64 build environment.
-if { !defined { SYSTEM_WINDOWS }
+if { and { !defined { SYSTEM_WINDOWS } !defined { SYSTEM_EMSCRIPTEN } }
   cc {
     jbr_test1.c
     set { _ ..${CFLAGS} -DIW_STATIC -DIW_TESTS -DIW_TEST_HARNESS="ejdb2" -I S{src/tests} }

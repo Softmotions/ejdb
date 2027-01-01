@@ -345,3 +345,18 @@ executables are linked statically, so `libwinpthread-1.dll` is not required
 next to them. The fork-based `ejdb_test6` crash/corruption tests and the
 libcurl-based `jbr_test1` HTTP client test are not built on Windows. See
 [README](README.md#windows) for the Windows build instructions.
+
+## Emscripten tests in Node.js
+
+EJDB2 wasm32 test executables are built with the Emscripten toolchain and run
+with `node`:
+
+```sh
+BUILD_TYPE=Debug EJDB_RUN_TESTS=1 ./build.sh \
+  --toolchain=toolchains/emscripten-wasm32.autark -H autark-cache/wasm32
+```
+
+The `jql_test1` test data is loaded with `--preload-file`. The fork-based
+`ejdb_test6` crash/corruption suite and the libcurl-based `jbr_test1` suite
+are not built on Emscripten. See
+[README](README.md#emscripten-wasm32) for the wasm32 build notes.
