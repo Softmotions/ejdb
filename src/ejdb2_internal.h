@@ -55,6 +55,12 @@
 #define KEY_PREFIX_COLLMETA "c." // Full key format: c.<coldbid>
 #define KEY_PREFIX_IDXMETA  "i." // Full key format: i.<coldbid>.<idxdbid>
 
+// Keep the nonzero error contract explicit across the iowow call.
+IW_INLINE iwrc jb_error_with_errno(iwrc error, int errnum) {
+  iwrc rc = iwrc_set_errno(error, errnum);
+  return rc ? rc : error;
+}
+
 #define ENSURE_OPEN(db_)                        \
         if (!(db_) || !((db_)->open)) {         \
           iwlog_error2("Database is not open"); \
@@ -64,16 +70,16 @@
 #define API_RLOCK(db_, rci_)                       \
         ENSURE_OPEN(db_);                          \
         rci_ = pthread_rwlock_rdlock(&(db_)->rwl); \
-        if (rci_) return iwrc_set_errno(IW_ERROR_THREADING_ERRNO, rci_)
+        if (rci_) return jb_error_with_errno(IW_ERROR_THREADING_ERRNO, rci_)
 
 #define API_WLOCK(db_, rci_)                       \
         ENSURE_OPEN(db_);                          \
         rci_ = pthread_rwlock_wrlock(&(db_)->rwl); \
-        if (rci_) return iwrc_set_errno(IW_ERROR_THREADING_ERRNO, rci_)
+        if (rci_) return jb_error_with_errno(IW_ERROR_THREADING_ERRNO, rci_)
 
 #define API_WLOCK2(db_, rci_)                      \
         rci_ = pthread_rwlock_wrlock(&(db_)->rwl); \
-        if (rci_) return iwrc_set_errno(IW_ERROR_THREADING_ERRNO, rci_)
+        if (rci_) return jb_error_with_errno(IW_ERROR_THREADING_ERRNO, rci_)
 
 #define API_UNLOCK(db_, rci_, rc_)                 \
         rci_ = pthread_rwlock_unlock(&(db_)->rwl); \
@@ -199,7 +205,7 @@ typedef struct jbexec {
   int64_t istep;
   iwrc (*scanner)(
     struct jbexec   *ctx,
-    jb_scan_consumer consumer); /**< Scanner used to produce the stream of collection documents */
+    jb_scan_consumer consumer);    /**< Scanner used to produce the stream of collection documents */
   uint8_t *jblbuf;                 /**< Buffer used to keep currently processed document */
   size_t   jblbufsz;               /**< Size of jblbuf allocated memory */
   bool     sorting;                /**< Resultset sorting needed */

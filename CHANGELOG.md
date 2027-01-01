@@ -5,6 +5,8 @@
   server support is disabled by default on this target.
 - Added a Node.js runner for the wasm32 core and JQL tests and documented
   persistent storage with NODEFS and IDBFS.
+- Made lock and allocation failures explicit during collection acquisition and
+  query setup to prevent false null pointer diagnostics in Clang Static Analyzer.
 - Updated to iwnet v1.8.4 with iowow v1.8.2 and binn-c v0.2.3.
 
 # [v2.104] - 2027-01-01

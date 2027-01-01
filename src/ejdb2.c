@@ -512,7 +512,7 @@ static iwrc _jb_coll_acquire_keeplock2(
   if (jbc) {
     rci = wl ? pthread_rwlock_wrlock(&jbc->rwl) : pthread_rwlock_rdlock(&jbc->rwl);
     if (rci) {
-      rc = iwrc_set_errno(IW_ERROR_THREADING_ERRNO, rci);
+      rc = jb_error_with_errno(IW_ERROR_THREADING_ERRNO, rci);
       goto finish;
     }
     *jbcp = jbc;
@@ -526,7 +526,7 @@ static iwrc _jb_coll_acquire_keeplock2(
     if (jbc) {
       rci = wl ? pthread_rwlock_wrlock(&jbc->rwl) : pthread_rwlock_rdlock(&jbc->rwl);
       if (rci) {
-        rc = iwrc_set_errno(IW_ERROR_THREADING_ERRNO, rci);
+        rc = jb_error_with_errno(IW_ERROR_THREADING_ERRNO, rci);
         goto finish;
       }
       *jbcp = jbc;
@@ -541,7 +541,7 @@ static iwrc _jb_coll_acquire_keeplock2(
       RCC(rc, create_finish, iwkv_new_db(db->iwkv, IWDB_VNUM64_KEYS, &dbid, &cdb));
       jbc = calloc(1, sizeof(*jbc));
       if (!jbc) {
-        rc = iwrc_set_errno(IW_ERROR_ALLOC, errno);
+        rc = jb_error_with_errno(IW_ERROR_ALLOC, errno);
         goto create_finish;
       }
       RCC(rc, create_finish, jbl_create_empty_object(&meta));
@@ -585,9 +585,9 @@ create_finish:
           _jb_coll_release(jbc);
         }
       } else {
-        rci = wl ? pthread_rwlock_wrlock(&jbc->rwl) : pthread_rwlock_rdlock(&jbc->rwl); // -V522
+        rci = wl ? pthread_rwlock_wrlock(&jbc->rwl) : pthread_rwlock_rdlock(&jbc->rwl);
         if (rci) {
-          rc = iwrc_set_errno(IW_ERROR_THREADING_ERRNO, rci);
+          rc = jb_error_with_errno(IW_ERROR_THREADING_ERRNO, rci);
           goto finish;
         }
         *jbcp = jbc;
@@ -853,7 +853,7 @@ static iwrc _jb_exec_scan_init(struct jbexec *ctx) {
   ctx->jblbuf = malloc(ctx->jblbufsz);
   if (!ctx->jblbuf) {
     ctx->jblbufsz = 0;
-    return iwrc_set_errno(IW_ERROR_ALLOC, errno);
+    return jb_error_with_errno(IW_ERROR_ALLOC, errno);
   }
   struct jqp_aux *aux = ctx->ux->q->aux;
   if (aux->expr->flags & JQP_EXPR_NODE_FLAG_PK) { // Select by primary key
