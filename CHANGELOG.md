@@ -1,3 +1,20 @@
+# [v2.106] - 2027-01-01
+
+- Java JNI binding: added comprehensive tests covering all `EJDB2`, `EJDB2Builder`,
+  `JQL`, `IWKVOptions`, `EJDB2Document` and `JSON` API calls, including closed
+  database/query error paths.
+- Java JNI binding: `getPrettified()` now renders pretty JSON; JNI `get`/`info`
+  cleanup is safe on early failures and `patch` releases its temporary string
+  correctly.
+- Java JNI binding: `JQL.setCollection()` now retargets the native query,
+  `JQL.close()` is idempotent, `IWKVOptions.isReadOnly()` checks the read-only
+  flag, HTTP option getters are public and `EJDB2Document` implements equals
+  consistently with its hash code.
+- Java JSON API: fixed `fromBytes(bytes, off, len)` slicing, missing-key
+  `UNKNOWN` semantics (`getOrThrow()`/`atOrThrow()`), array comparison and length
+  comparison, `putArray(key, Consumer)` persistence, null `putArray(key, JSON)`,
+  UTF-8 string parsing and URI-fragment JSON pointers.
+
 # [v2.105] - 2027-01-01
 
 - Added static Emscripten wasm32 builds with `toolchains/emscripten-wasm32.autark`.
