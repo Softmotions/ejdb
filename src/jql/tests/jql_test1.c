@@ -184,6 +184,15 @@ static void jql_test1_2(void) {
   _jql_test1_2("{'foo':{'bar':22}}", "/*/[bar > 22 and bar <= 23]", false);
   _jql_test1_2("{'foo':{'bar':22}}", "/*/[bar > 23 or bar < 23]", true);
   _jql_test1_2("{'foo':{'bar':22}}", "/*/[bar < 23 or bar > 23]", true);
+  // Strings are compared lexicographically, whatever their length
+  _jql_test1_2("{'name':'Bob'}", "/[name > Alice]", true);
+  _jql_test1_2("{'name':'Alice'}", "/[name > Bob]", false);
+  _jql_test1_2("{'name':'Alice'}", "/[name < Bob]", true);
+  _jql_test1_2("{'name':'Bob'}", "/[name >= Alice]", true);
+  _jql_test1_2("{'name':'Alice'}", "/[name <= Bob]", true);
+  _jql_test1_2("{'name':'Al'}", "/[name < Alice]", true);
+  _jql_test1_2("{'name':'Alice'}", "/[name > Al]", true);
+  _jql_test1_2("{'name':'Bob'}", "/[name > Alice and name < Carl]", true);
   _jql_test1_2("{'foo':{'bar':22}}", "/foo/[[* = bar] = 22]", true);
   _jql_test1_2("{'foo':{'bar':22}}", "/foo/[[* = bar] != 23]", true);
   _jql_test1_2("{'foo':{'bar':22}}", "/[* = foo]/[[* = bar] != 23]", true);
