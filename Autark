@@ -1,5 +1,6 @@
 check {
   changelog_md.sh { S{CHANGELOG.md} }
+  git_revision.sh
   system.sh
   test_blocks.sh { IW_BLOCKS }
   test_pthread.sh
@@ -31,7 +32,7 @@ option { ENABLE_DEBINFO           Generate debuginfo even in release mode }
 
 set {
   META_REVISION
-  @{ git rev-parse --short HEAD }
+  ${GIT_REVISION}
 }
 
 if { !defined { EJDB_ENABLE_HTTP }
