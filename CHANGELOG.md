@@ -1,3 +1,23 @@
+# [v2.104] - 2027-01-01
+
+- Updated to iwnet v1.8.3 (with iowow v1.8.1): Windows (MinGW-w64) support,
+  Winsock poller, Windows TLS/HTTP/WebSocket fixes and shared library builds.
+- Added Windows (MinGW-w64) build support: cross compilation toolchain descriptor
+  `toolchains/windows-x86_64.autark`, `jbs.exe`, static tests run under Wine via
+  `TEST_RUNNER`, `libejdb2.dll` with its import library `libejdb2.dll.a`, and
+  Windows build/testing documentation.
+- Portability: replaced `strndup`/`libiberty` usage in JQL with `iwu_strndup`,
+  fixed `int64_t` logging format in the JQL parser, guarded POSIX-only signals in
+  `jbs`, and exported the `jbr_*` API from the Windows DLL.
+- Fixed: a rejected update of a document violating a unique index constraint
+  deleted the existing document and left partially updated index entries. The old
+  document and index entries are now restored on rollback.
+- Tests: added a regression test for rejected unique-index updates and enabled the
+  JQL/core test suites to run on Windows under Wine.
+- Build: source archives without a Git working tree use the `archive` revision
+  instead of failing on `git rev-parse`; the Linux shared library now sets its
+  ELF soname (`libejdb2.so.<major>`).
+
 # [v2.103] - 2026-12-31
 
 - Updated to iwnet v1.8.2.
