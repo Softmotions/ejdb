@@ -1,3 +1,12 @@
+# [v2.108] - 2027-01-02
+
+- JQL: strings are compared lexicographically in filters and ranges, matching
+  the documented comparison rules, `asc`/`desc` ordering and string indexes.
+  String comparisons no longer depend on string length or on whether an index
+  is used.
+- Updated to iwnet v1.8.5 (fixed default builds with an unset `BUILD_TYPE`,
+  restored the macOS poller barrier declaration and macOS release stripping).
+
 # [v2.107] - 2027-01-01
 
 - Android: fixed cross builds sharing the host nested iwnet cache; nested iwnet
