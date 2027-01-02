@@ -650,14 +650,8 @@ static int _jql_cmp_jqval_pair(const struct jqval *left, const struct jqval *rig
   switch (lv->type) {
     case JQVAL_STR:
       switch (rv->type) {
-        case JQVAL_STR: {
-          int l1 = (int) strlen(lv->vstr);
-          int l2 = (int) strlen(rv->vstr);
-          if (l1 != l2) {
-            return l1 - l2;
-          }
-          return strncmp(lv->vstr, rv->vstr, l1);
-        }
+        case JQVAL_STR:
+          return strcmp(lv->vstr, rv->vstr);
         case JQVAL_BOOL:
           return !strcmp(lv->vstr, "true") - rv->vbool;
         case JQVAL_I64: {
